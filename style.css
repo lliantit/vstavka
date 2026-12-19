@@ -480,6 +480,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
  letter-spacing:-.012em;
  text-wrap:balance;
 }
+.round-topic.long-topic h2 { font-size:clamp(20px,min(3.4vw,4.6dvh),34px); }
 .secret-card .word-face { gap:10px; }
 .secret-card .word-front .eyebrow { font-size:clamp(17px,4.9vw,21px); font-weight:750; letter-spacing:.065em; }
 .secret-card .word-front strong { font-size:clamp(15px,4.45vw,19px); font-weight:600; line-height:1.4; text-wrap:balance; }
@@ -501,6 +502,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
  .round-screen .round-topic,.round-screen .secret-card { min-width:0; min-height:0; height:100%; align-self:stretch; container-type:size; }
  .round-screen .round-topic,.round-screen .secret-card .word-face { padding:clamp(10px,2dvh,22px) clamp(18px,5.6vw,32px); }
  .round-screen .round-topic h2 { font-size:clamp(19px,6.7vw,32px); font-size:clamp(16px,min(8.4cqw,15cqh),32px); max-width:100%; }
+ .round-screen .round-topic.long-topic h2 { font-size:18px; font-size:clamp(15px,min(7.1cqw,10.4cqh),30px); }
  .round-screen .secret-card { grid-template-rows:minmax(0,1fr); flex:none; }
  .round-screen .secret-card .word-face { min-height:0; gap:clamp(7px,3cqh,11px); }
  .round-screen .secret-card .secret-list { gap:clamp(4px,3cqh,11px); }

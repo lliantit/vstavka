@@ -1,7 +1,7 @@
 'use strict';
 const PREFIX='vstavka-'+self.registration.scope;
-const CACHE=PREFIX+'-v33';
-const FILES=['./index.html','./style.css?v=33','./app.js?v=33','./manifest.json?v=33','./icon-192.png','./icon-512.png'];
+const CACHE=PREFIX+'-v34';
+const FILES=['./index.html','./style.css?v=34','./app.js?v=34','./manifest.json?v=34','./icon-192.png','./icon-512.png'];
 const assets=new Map(FILES.map(file=>[new URL(file,self.registration.scope).pathname,file]));
 
 self.addEventListener('install',event=>{
