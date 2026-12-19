@@ -5,11 +5,11 @@
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#1a5145",
   "theme_color": "#1a5145",
   "icons": [
-    {"src":"./icon-192.png?v=35","type":"image/png","sizes":"192x192","purpose":"any maskable"},
-    {"src":"./icon-512.png?v=35","type":"image/png","sizes":"512x512","purpose":"any maskable"}
+    {"src":"./icon-192.png?v=36","type":"image/png","sizes":"192x192","purpose":"any maskable"},
+    {"src":"./icon-512.png?v=36","type":"image/png","sizes":"512x512","purpose":"any maskable"}
   ]
 }

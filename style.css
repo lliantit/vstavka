@@ -25,9 +25,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--paper); }
+html, body { min-height: 100%; margin: 0; background: var(--paper); }
 html, body, .screen, button, input, summary, dialog { touch-action: pan-x pan-y; }
-body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 50% -10%, #226451 0%, var(--paper) 68%); overflow: hidden; }
+body { color: var(--ink); overflow: hidden; }
 button, input, select { font: inherit; }
 button { cursor: pointer; border: 0; color: inherit; }
 button:disabled { opacity: .5; cursor: not-allowed; }
@@ -35,10 +35,16 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
 .app {
   width: min(100%, 552px); height: 100vh; height: 100dvh; margin: auto; display: flex; flex-direction: column;
-  padding: max(16px, env(safe-area-inset-top)) max(17px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(17px, env(safe-area-inset-left));
+  --space-top: 12px;
+  --space-bottom: 16px;
+  --space-side: 17px;
+  padding: calc(var(--space-top) + env(safe-area-inset-top, 0px))
+           max(var(--space-side), env(safe-area-inset-right, 0px))
+           calc(var(--space-bottom) + env(safe-area-inset-bottom, 0px))
+           max(var(--space-side), env(safe-area-inset-left, 0px));
   gap: 16px;
 }
-.screen { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-block: 1px 3px; }
+.screen { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-block: 1px 3px; }
 .screen.center { justify-content: safe center; }
 .screen > :not(.word-card):not(.timer-zone) { flex-shrink: 0; }
 .footer { display: grid; gap: 10px; flex-shrink: 0; margin-top: auto; }
@@ -79,7 +85,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
 .btn { width: 100%; min-height: 55px; padding: 13px 15px; background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); border-radius: 13px; font-weight: 780; font-size: 16px; line-height: 1.25; transition: transform .13s ease, background .13s ease, border-color .13s ease; }
 .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn:active:not(:disabled) { transform: scale(.985); }
-.btn.secondary { background: transparent; color: var(--ink); border-color: var(--accent); font-size: 15px; }
+.btn.secondary { background: transparent; color: var(--ink); border: 2px solid var(--accent); font-size: 15px; }
 .btn.secondary:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-hover); }
 .btn.soft { background: var(--surface-raised); color: var(--accent); border-color: var(--line); }
 .btn.soft:hover:not(:disabled) { background: var(--accent-soft); }
@@ -152,9 +158,9 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
 .word-list span.found { background: #276641; border-color: #90ce96; color: var(--green); }
 .error { color: var(--red); font-size: 13px; }
 .install { align-self: center; justify-self: center; display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--accent); background: none; font-weight: 750; padding: 5px 8px; border-radius: 7px; }
-@media (min-width: 600px) { .app { padding-inline: 20px; } }
+@media (min-width: 600px) { .app { --space-side: 20px; } }
 @media (max-height: 700px) {
-  .app { gap: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .app { gap: 10px; --space-top:10px; --space-bottom:10px; }
   .screen { gap: 11px; }
   .setup-screen { gap: 15px; }
   .hero { gap: 9px; padding: 6px 4px; }
@@ -217,7 +223,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
 .pill:hover { background:var(--surface-raised); }
 .pill.selected { color:var(--accent-ink); background:var(--accent); }
 .pill.selected:hover { background:var(--accent-hover); }
-.split-footer { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; padding-top:7px; border-top:1px solid var(--line); }
+.split-footer { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; padding-top:7px; }
 .rules-panel h2:not(:first-child) { margin-top:8px; }
 .rules-panel p { color:var(--muted); }
 .dropdown { border:1px solid var(--accent); border-radius:12px; background:var(--surface-deep); }
@@ -367,7 +373,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
  .game-footer .btn { min-height:48px; }
 }
 @media (max-height:480px) and (orientation:landscape) and (min-width:560px) {
- .game-view { padding-top:max(8px,env(safe-area-inset-top)); padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+ .game-view { --space-top:8px; --space-bottom:8px; }
  .round-screen { grid-template-rows:auto minmax(min-content,1fr); gap:8px; }
  .performance-status { padding:7px 12px; }
  .performance-status .timer { width:76px; }
@@ -398,7 +404,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
 .score-team-heading strong,.result-line strong { min-width:0; overflow-wrap:anywhere; }
 .game-footer .btn { white-space:normal; }
 @media (max-width:360px) {
- .app { padding-left:max(12px,env(safe-area-inset-left)); padding-right:max(12px,env(safe-area-inset-right)); }
+ .app { --space-side:12px; }
  .setup-grid { grid-template-columns:minmax(0,1fr); }
  .settings-panel .field input { min-height:44px; }
 }
@@ -526,7 +532,7 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
  .round-screen .secret-card .secret-list { gap:4px; }
 }
 @media (max-width:650px) and (orientation:portrait) and (max-height:600px) {
- .game-view { gap:8px; padding-top:max(9px,env(safe-area-inset-top)); padding-bottom:max(9px,env(safe-area-inset-bottom)); }
+ .game-view { gap:8px; --space-top:9px; --space-bottom:9px; }
  .round-screen .round-topic,.round-screen .secret-card .word-face { padding:8px 16px; }
  .round-screen .secret-card .word-face { gap:7px; }
  .round-screen .secret-card .secret-list { gap:4px; }
@@ -553,4 +559,18 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
 .confirm-buttons .btn { font-size:15px; padding:12px 6px; min-height:48px; }
 @media (max-width:370px) {
  .confirm-buttons { grid-template-columns:1fr; }
+}
+
+/* Cards move horizontally. Scrolling and the system back gesture stay native. */
+[data-swipe] {
+ touch-action:pan-y;
+ user-select:none;
+ -webkit-user-select:none;
+ transition:transform .16s ease-out;
+}
+[data-swipe].dragging { transition:none; }
+[data-swipe].swipe-forward { box-shadow:inset 0 0 0 3px var(--accent); }
+[data-swipe].swipe-back { box-shadow:inset 0 0 0 3px var(--team-b); }
+@media (prefers-reduced-motion:reduce) {
+ [data-swipe].dragging { transform:none !important; }
 }

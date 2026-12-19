@@ -192,7 +192,55 @@ function nextRound(){
 }
 function startNextRound(){if(state.view==='game'&&game()?.phase==='roundResult')advanceTurn();}
 function suspendTimer(){const t=game()?.timer;if(game()?.phase==='timer'&&t&&!t.paused){t.remaining=Math.max(0,t.deadline-Date.now());t.paused=true;}}
-function goHome(){hideWords();suspendTimer();state.view='home';save();render();}
+// Keep a single game entry across turns, with a second one only while timing.
+// Chrome can skip entries created inside popstate without a new user gesture.
+function performing(){
+ return state.view==='game'&&game()?.phase==='timer'&&!game().timer.paused;
+}
+function trackScreen(){
+ if(state.view==='home'||!window.history)return;
+ const previous=history.state?.vstavka;
+ try{
+  if(previous==='running'){
+   if(!performing())history.back();
+   return;
+  }
+  if(!previous)history.pushState({vstavka:state.view},'');
+  else if(previous!==state.view)history.replaceState({vstavka:state.view},'');
+  if(performing())history.pushState({vstavka:'running'},'');
+ }catch{} // Some embedded browsers disable same-document history.
+}
+function goHome(){
+ hideWords();suspendTimer();state.view='home';save();render();
+ const currentEntry=window.history?.state?.vstavka;
+ if(currentEntry==='running')history.go(-2);
+ else if(currentEntry)history.back();
+}
+function pausePerformance(){
+ if(!performing())return;
+ suspendTimer();save();render();
+}
+function navigateBack(){
+ const cancel=document.getElementById('cancel-action');
+ const dropdown=app.querySelector('.dropdown[open]');
+ if(cancel){cancel.click();trackScreen();return;}
+ if(dropdown){dropdown.open=false;trackScreen();return;}
+ if(performing())pausePerformance();
+ else if(state.view!=='home')goHome();
+}
+window.addEventListener('popstate',event=>{
+ const target=event.state?.vstavka;
+ if(!target){navigateBack();return;}
+ if(target==='game'&&performing()){navigateBack();return;}
+ if(target==='running'){
+  if(state.view==='game'&&game()?.phase==='timer')continueGame();
+  else history.back();
+  return;
+ }
+ if(state.view==='home'&&(target==='rules'||target==='setup'||(target==='game'&&game()))){
+  state.view=target;render();
+ }
+});
 function openSetup(){suspendTimer();state.view='setup';save();render();}
 function openRules(){state.view='rules';save();render();}
 function continueGame(){
@@ -329,15 +377,16 @@ function rules(){return `${pageHeader('Правила гри')}<section class="s
  <h2>Підготовка</h2><p>Оберіть 2–6 команд. Для монологу й мініатюри окремо задайте тривалість виступу (30, 60, 90 або 120 секунд) і кількість раундів від 0 до 4. Нуль вимикає режим. Якщо граєте в обох режимах, виберіть, з якого почати. Після всіх раундів першого режиму гра перейде до другого. У кожному раунді всі команди виступають по черзі.</p>
  <h2>Режими гри</h2><div class="rule-modes"><div class="rule-mode"><strong>Монолог</strong><p>Один гравець розповідає історію на задану тему.</p><span class="rule-points">1 бал за вгадане слово</span></div><div class="rule-mode"><strong>Мініатюра</strong><p>Двоє гравців розігрують сценку на задану тему.</p><span class="rule-points">2 бали за вгадане слово</span></div></div>
  <h2>Хід гри</h2><ol class="rule-steps"><li>Команда, яка виступає, отримує тему та три секретні слова.</li><li>Натисніть «Почати» й використайте слова під час виступу. Якщо забули слово, утримуйте секретну картку.</li><li>Після завершення кожна команда суперників окремо називає або записує свої здогадки, не підглядаючи.</li><li>Відкрийте правильні слова та позначте вгадані відповіді кожної команди.</li></ol>
+ <h2>Керування однією рукою</h2><p>Проведіть по картці вправо, щоб перейти далі, або вліво, щоб повернутися в меню. Під час виступу свайп вліво чи системна кнопка «Назад» ставить гру на паузу. Повторне «Назад» відкриває меню. Секретні слова відкриваються тільки під час утримання картки, а бали зараховуються кнопкою.</p>
  <h2>Перемога</h2><p>Бали отримують команди, які вгадали секретні слова. Після кожного раунду показується загальний рахунок. Перемагає команда з найбільшою кількістю балів після всіх виступів.</p></article></section>${footer(btn('У головне меню','rules-home','secondary'))}`;}
 function gameFooter(label,id){return footer(`${btn(label,id)}${btn('У головне меню','footer-home','secondary')}`,'game-footer');}
 function topic(){
  const text=current().topic;
- return `<section class="topic round-topic${text.length>64?' long-topic':''}"><h2>${esc(text)}</h2></section>`;
+ return `<section class="topic round-topic${text.length>64?' long-topic':''}" data-swipe="${game().phase==='timer'?'end':'ready'}"><h2>${esc(text)}</h2></section>`;
 }
 function pass(){
  const team=current().team,role=current().mode==='dialogue'?'Двоє гравців беруть телефон.':'Один гравець бере телефон.';
- return `<section class="screen center handoff-screen"><div class="pass-content handoff-card"><span class="eyebrow">${game().roundCount>1?`Раунд ${Math.floor(game().index/game().names.length)+1} із ${game().roundCount} · ${mode().name}`:'Передайте телефон команді'}</span><h1>${name(team)}</h1><p>${role} Інші команди, не підглядайте!</p></div></section>${gameFooter('Телефон передано','pass')}`;
+ return `<section class="screen center handoff-screen"><div class="pass-content handoff-card" data-swipe="pass"><span class="eyebrow">${game().roundCount>1?`Раунд ${Math.floor(game().index/game().names.length)+1} із ${game().roundCount} · ${mode().name}`:'Передайте телефон команді'}</span><h1>${name(team)}</h1><p>${role} Інші команди, не підглядайте!</p></div></section>${gameFooter('Телефон передано','pass')}`;
 }
 function secretCard(){
  return `<button type="button" id="word-card" class="word-card secret-card" aria-label="Утримуйте, щоб побачити секретні слова. Відпустіть, щоб сховати." aria-pressed="false"><span class="word-face word-front"><span class="eyebrow">Секретні слова</span><strong>Утримуйте, щоб побачити</strong></span><span class="word-face word-back back" aria-hidden="true"><span class="secret-list">${current().words.map(w=>`<span class="secret">${esc(w)}</span>`).join('')}</span></span></button>`;
@@ -352,17 +401,25 @@ function timerStatus(){
   <div id="timer" class="time-track${ms<=5000?' urgent':''}" role="progressbar" aria-label="Залишок часу" aria-valuenow="${Math.round(remaining)}" style="--remain:${remaining}%"><span class="time-fill"></span></div>
  </section>`;
 }
-function timer(){return `<section class="screen round-screen performance-screen">${timerStatus()}${topic()}${secretCard()}</section>${gameFooter('Завершити','end')}`;}
+function timer(){
+ if(game().timer.paused){
+  return `<section class="screen center handoff-screen"><div class="pass-content handoff-card" data-swipe="resume">
+   <span class="eyebrow">Пауза</span><h1>${name(current().team)}</h1>
+   <p>Час зупинено. Коли будете готові, продовжте виступ.</p>
+  </div></section>${gameFooter('Продовжити','resume')}`;
+ }
+ return `<section class="screen round-screen performance-screen">${timerStatus()}${topic()}${secretCard()}</section>${gameFooter('Завершити','end')}`;
+}
 function guess(){
  const many=opponents().length>1;
- return `<section class="screen center"><div class="pass-content"><h1>Час вгадувати!</h1><p>${many?'Кожна команда суперників окремо записує три слова, які вважає секретними.':'Команда суперників називає три слова, які вважає секретними.'} Не відкривайте картку, доки всі не зафіксують відповіді.</p><div class="panel"><strong>${mode().points} ${mode().points===1?'бал':'бали'} за кожне вгадане слово</strong></div></div></section>${gameFooter('Відповіді готові · Звірити','verify')}`;
+ return `<section class="screen center"><div class="pass-content" data-swipe="verify"><h1>Час вгадувати!</h1><p>${many?'Кожна команда суперників окремо записує три слова, які вважає секретними.':'Команда суперників називає три слова, які вважає секретними.'} Не відкривайте картку, доки всі не зафіксують відповіді.</p><div class="panel"><strong>${mode().points} ${mode().points===1?'бал':'бали'} за кожне вгадане слово</strong></div></div></section>${gameFooter('Відповіді готові · Звірити','verify')}`;
 }
 function scoring(){
  const g=game();return `<section class="screen"><h1>Що вгадали?</h1><p class="muted">Позначте правильні слова окремо для кожної команди суперників.</p><div class="score-groups">${opponents().map(team=>`<section class="score-team team-${team}" aria-label="Відповіді команди ${name(team)}"><div class="row between score-team-heading"><strong><i class="dot"></i>${name(team)}</strong><b id="award-${team}">+${awardFor(team)}</b></div><div class="score-options">${current().words.map((w,i)=>`<label class="score-word"><input type="checkbox" data-check-team="${team}" data-check-word="${i}" ${g.checkedByTeam[team].includes(i)?'checked':''} aria-label="${esc(w)} — ${name(team)}"><span>${esc(w)}</span></label>`).join('')}</div></section>`).join('')}</div></section>${gameFooter('Зарахувати бали','score')}`;
 }
 function roundResult(){
  const g=game(),round=Math.floor(g.index/g.names.length)+1,ranked=teams().sort((a,b)=>g.scores[b]-g.scores[a]);
- return `<section class="screen center result-screen round-result-screen"><div class="result-heading"><span class="eyebrow">Загальний рахунок</span><h1>Раунд ${round} завершено</h1><p class="muted">Далі — ${MODES[g.rounds[g.index+1].mode].name}</p></div><div class="result-scores">${ranked.map(i=>`<div class="result-line team-${i}"><strong><i class="dot"></i>${name(i)}</strong><b>${g.scores[i]}</b></div>`).join('')}</div></section>${gameFooter('Почати наступний раунд','next-round')}`;
+ return `<section class="screen center result-screen round-result-screen"><div class="result-heading"><span class="eyebrow">Загальний рахунок</span><h1>Раунд ${round} завершено</h1><p class="muted">Далі — ${MODES[g.rounds[g.index+1].mode].name}</p></div><div class="result-scores" data-swipe="next-round">${ranked.map(i=>`<div class="result-line team-${i}"><strong><i class="dot"></i>${name(i)}</strong><b>${g.scores[i]}</b></div>`).join('')}</div></section>${gameFooter('Почати наступний раунд','next-round')}`;
 }
 function result(){
  const g=game(),max=Math.max(...g.scores),winners=teams().filter(i=>g.scores[i]===max),ranked=teams().sort((a,b)=>g.scores[b]-g.scores[a]);
@@ -377,7 +434,49 @@ function bindCard(){
  card.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();show();}});card.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hideWords();}});
 }
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
+// Leave 24 pixels at either edge for Android/iOS Back. Never swipe the hidden words.
+let swipe=null;
+function clearSwipe(){
+ if(!swipe)return;
+ const {card}=swipe;
+ card.style.transform='';
+ card.classList.remove('dragging','swipe-forward','swipe-back');
+ swipe=null;
+}
+app.addEventListener('pointerdown',event=>{
+ if(swipe){clearSwipe();return;}
+ const card=event.target.closest('[data-swipe]');
+ if(!card||event.button!==0||!event.isPrimary||activeReveal||app.querySelector('.confirm-dialog'))return;
+ if(event.clientX<24||event.clientX>window.innerWidth-24)return;
+ swipe={card,id:event.pointerId,x:event.clientX,y:event.clientY};
+ try{card.setPointerCapture(event.pointerId);}catch{}
+});
+app.addEventListener('pointermove',event=>{
+ if(!swipe||swipe.id!==event.pointerId)return;
+ const {card,x,y}=swipe,dx=event.clientX-x,dy=event.clientY-y;
+ if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){clearSwipe();return;}
+ if(Math.abs(dx)<12&&!card.classList.contains('dragging'))return;
+ const shift=Math.max(-60,Math.min(60,dx*.55));
+ card.classList.add('dragging');
+ card.style.transform=`translateX(${shift}px) rotate(${shift/18}deg)`;
+ card.classList.toggle('swipe-forward',dx>65);
+ card.classList.toggle('swipe-back',dx< -65);
+});
+app.addEventListener('pointerup',event=>{
+ if(!swipe||swipe.id!==event.pointerId)return;
+ const {card,x,y}=swipe,dx=event.clientX-x,dy=event.clientY-y;
+ clearSwipe();
+ if(Math.abs(dx)<=65||Math.abs(dx)<=Math.abs(dy)||activeReveal||app.querySelector('.confirm-dialog'))return;
+ if(dx>0)document.getElementById(card.dataset.swipe)?.click();
+ else navigateBack();
+});
+app.addEventListener('pointercancel',clearSwipe);
+app.addEventListener('lostpointercapture',clearSwipe);
+window.addEventListener('blur',clearSwipe);
+
 function render(){
+ clearSwipe();
+ trackScreen();
  app.classList.toggle('game-view',state.view==='game');
  hideWords();
  if(state.view==='home'){
@@ -400,13 +499,12 @@ function render(){
  const screens={pass,peek,timer,guess,score:scoring,roundResult,result};
  if(!game()||!screens[game().phase]){state.view='home';state.game=null;save();render();return;}
  app.innerHTML=screens[game().phase]();bind('footer-home',goHome);
- bind('pass',()=>phase('peek'));bindCard();bind('ready',startTimer);bind('end',requestFinish);bind('verify',()=>phase('score'));bind('score',submitScore);bind('next-round',startNextRound);
+ bind('pass',()=>phase('peek'));bindCard();bind('ready',startTimer);bind('resume',continueGame);bind('end',requestFinish);bind('verify',()=>phase('score'));bind('score',submitScore);bind('next-round',startNextRound);
  document.querySelectorAll('[data-check-team]').forEach(el=>el.addEventListener('change',()=>setChecked(Number(el.dataset.checkTeam),Number(el.dataset.checkWord),el.checked)));
  bind('new-game',openSetup);
 }
 function backgroundGame(){
- hideWords();
- if(state.view==='game'&&game()?.phase==='timer')goHome();
+ clearSwipe();hideWords();pausePerformance();
 }
 window.addEventListener('blur',hideWords);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundGame();else tick();});

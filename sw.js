@@ -1,11 +1,12 @@
 'use strict';
-const VERSION='35';
+const VERSION='36';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='vstavka-'+SCOPE.href+'-v';
 const CACHE=PREFIX+VERSION;
-const INDEX=new URL('index.html',SCOPE).href;
-const FILES=['style.css','words.js','app.js','manifest.json','icon-192.png','icon-512.png'];
-const ASSETS=[INDEX,...FILES.map(file=>new URL(file+'?v='+VERSION,SCOPE).href)];
+const INDEX=new URL('index.html?v='+VERSION,SCOPE).href;
+const MANIFEST=new URL('manifest.json',SCOPE).href;
+const FILES=['style.css','words.js','app.js','icon-192.png','icon-512.png'];
+const ASSETS=[INDEX,MANIFEST,...FILES.map(file=>new URL(file+'?v='+VERSION,SCOPE).href)];
 const byPath=new Map(ASSETS.map(href=>[new URL(href).pathname,href]));
 byPath.set(SCOPE.pathname,INDEX);
 
@@ -34,22 +35,26 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==SCOPE.origin||!url.pathname.startsWith(SCOPE.pathname))return;
  const key=byPath.get(url.pathname);
  if(!key)return;
- // A new page may request newer files before its service worker takes over.
+ // Keep the complete installed bundle intact until the next worker is ready.
+ const entry=key===INDEX||key===MANIFEST;
  const version=url.searchParams.get('v');
- if(key!==INDEX&&version&&version!==VERSION)return;
+ if(!entry&&version&&version!==VERSION)return;
 
- const store=caches.open(CACHE).catch(()=>null);
- const cached=store.then(cache=>cache?.match(key)).catch(()=>null);
- const fresh=fetch(req,{cache:'no-cache'}).catch(()=>null);
- // Keep the worker alive until the write finishes, even on a cache hit.
- event.waitUntil(fresh.then(async response=>{
-  if(!response?.ok||response.status===206||response.redirected)return;
-  const copy=response.clone();
-  const cache=await store;
-  if(cache)await cache.put(key,copy);
- }).catch(()=>{}));
- event.respondWith(cached.then(async hit=>hit||await fresh||
-  new Response('Немає з’єднання. Відкрийте гру ще раз онлайн.',{
+ event.respondWith((async()=>{
+  const cached=caches.open(CACHE).then(cache=>cache.match(key)).catch(()=>null);
+  if(!entry){
+   const hit=await cached;
+   if(hit)return hit;
+  }
+  // Check for updates on launch, including requests from older installed shortcuts.
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),3000);
+  try{
+   const response=await fetch(req,{cache:'no-store',signal:controller.signal});
+   if(response.ok&&!response.redirected&&response.status!==206)return response;
+  }catch{}finally{clearTimeout(timeout);}
+  return await cached||new Response('Немає з’єднання. Відкрийте гру ще раз онлайн.',{
    status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}
-  })));
+  });
+ })());
 });
