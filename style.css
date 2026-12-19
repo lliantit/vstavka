@@ -26,6 +26,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paper); }
+html, body, .screen, button, input, summary, dialog { touch-action: pan-x pan-y; }
 body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 50% -10%, #226451 0%, var(--paper) 68%); overflow: hidden; }
 button, input, select { font: inherit; }
 button { cursor: pointer; border: 0; color: inherit; }
@@ -535,4 +536,21 @@ label.field { display: grid; gap: 8px; min-width: 0; font-size: 13px; font-weigh
  .round-screen .secret-card .word-back { padding-block:4px; gap:3px; }
  .round-screen .secret-card .secret-list { gap:2px; }
  .round-screen .secret-card .word-back .eyebrow { font-size:11px; }
+}
+
+/* Keep confirmations inside the game, including on small landscape screens. */
+.confirm-dialog {
+ position:fixed; inset:0; margin:auto; padding:0; width:min(420px,calc(100% - 32px));
+ max-height:calc(100% - 32px); max-height:calc(100dvh - 32px);
+ border:1px solid var(--line); border-radius:var(--r); background:var(--paper);
+ color:var(--ink); box-shadow:0 18px 54px #031d1966; z-index:10;
+}
+.confirm-dialog::backdrop { background:rgb(4 26 23 / 68%); }
+.confirm-content { text-align:center; padding:clamp(18px,5vw,28px); }
+.confirm-content h2 { font:700 clamp(24px,6.5vw,30px)/1.15 var(--serif); color:var(--accent); }
+.confirm-content p { margin:12px auto 22px; color:var(--ink); text-wrap:balance; font-size:16px; }
+.confirm-buttons { display:grid; grid-template-columns:1fr 1.2fr; gap:10px; }
+.confirm-buttons .btn { font-size:15px; padding:12px 6px; min-height:48px; }
+@media (max-width:370px) {
+ .confirm-buttons { grid-template-columns:1fr; }
 }

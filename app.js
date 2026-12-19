@@ -1,16 +1,30 @@
 'use strict';
 const list = s => s.split('|').map(v=>v.trim()).filter(Boolean);
-// Вбудований контент: усі теми та слова доступні офлайн.
-const TOPICS = {
- monologue: list(`Проспав недільне служіння|Перший день у християнському таборі|Виправдання перед пастором|Як я випадково став ведучим молодіжки|Моя подорож до церковної кухні|Як я шукав своє місце в хорі|Загубив Біблію перед домашньою групою|Я вперше пішов на нічну молитву|Як я готувався до водного хрещення|Найдивніший спосіб дістатися до церкви|Як я пояснював притчу дитині|Мій день без телефону в таборі|Як я переплутав час репетиції|Чому мій пиріг на церковному ярмарку зник|Як я ледь не забув слова пісні прославлення|Моя історія про несподівану гостинність|Як ми будували декорації для різдвяної вистави|Мій перший досвід волонтерства|Як я узявся вести біблійний квіз|Найкумедніший сніданок у таборі|Як я намагався вставати на ранкову зарядку|Моя несподівана зустріч із давнім другом|Як я готував свідчення в останню хвилину|Пригода під час церковного пікніка`),
- dialogue: list(`Двоє друзів пізно прийшли на молодіжку і шукають виправдання|Кухар і помічник готують вечерю на весь табір|Ведучий табору пояснює новачкові правила кімнати|Двоє учасників сперечаються, хто розпалює вогнище|Музикант і звукорежисер готують прославлення|Друг переконує друга записатися у волонтери|Двоє друзів шукають втрачений мікрофон|Організатор ретриту й учасник обговорюють список речей|Вчитель недільної школи пояснює дитині притчу|Двоє сусідів ділять останній шматочок піци після служіння|Диригент і новий співак перед репетицією|Двоє гравців біблійного квізу вимагають реваншу|Гість і господар домашньої групи шукають чайник|Двоє чергових виявили несподіване завдання|Лідер групи й учасник планують похід у гори|Двоє акторів забули сюжет різдвяної вистави|Друзі обирають подарунок для наставника|Двоє волонтерів пояснюють, чому коробки переплуталися|Пастор і підліток обговорюють правила табірної вечірки|Двоє відповідальних за ігри вигадують конкурс|Двоє пасажирів дорогою на конференцію|Сім’я обговорює, хто готуватиме недільний обід|Двоє фотографів шукають місце для спільного фото|Лідер загону і сонний учасник під час підйому|
- Проповідник за кафедрою помічає в залі людей, про яких розповідає. Один із них просить слова|
- Регенти сперечаються, хто краще підготувався до ранкового великоднього служіння — хор чи скрипковий оркестр|
- Співак збився й заспівав ще гучніше. Регент лагідно пояснює, що піаніст не помилився ні в ритмі, ні в мелодії|
- Учитель недільної школи питає, де Біблія, зошит і ручка. Дитина вигадує, чому знову все забула|
- Двоє друзів планують поїздку молодіжки. Один кличе до Одеси, інший — до Києва`),
+const KEYS={
+ settings:'vstavka-settings-v2', game:'vstavka-game-v2',
+ dictionary:'vstavka-dict-cache-v1', legacy:'vstavka-pwa-v1'
 };
-const WORDS = list(`ковчег|манна|фарисей|псалом|гірчиця|голуб|олива|терен|сурма|лоза|пастух|кадило|сувій|талант|перлина|субота|скинія|єрихон|глечик|митар|мандрівник|притча|вінець|скиба|мідь|стовп|пшениця|гранат|кедр|сандалі|гімн|марево|пустеля|світанок|харчі|плащ|ангел|сіяч|лепта|перепілка|свічник|камінь|заповіт|пророк|верблюд|фінік|смирна|бальзам|вівтар|диякон|хор|проповідь|молитовник|дзвін|хліб|перфоратор|кабачок|авокадо|самокат|борщ|павербанк|тапочки|каструля|пилосос|скотч|парасолька|будильник|капці|валіза|пакет|фен|пральня|щітка|ложка|піднос|бідон|рушник|рукавичка|клей|шкарпетки|балкон|пательня|батон|пельмені|вареник|морква|бублик|огірок|томат|кавун|баклажан|йогурт|халва|мандарин|круасан|пончик|попкорн|шоколад|лимонад|чайник|компот|часник|гречка|сирник|оладки|макарони|хрін|сметана|вафля|гранола|майонез|кокос|термос|намет|ліхтарик|каремат|сірник|компас|вогнище|сокира|штопор|гамак|комар|дятел|їжак|бобер|жаба|равлик|кенгуру|пінгвін|шпак|хом’як|краб|восьминіг|жираф|лама|альпака|панда|хмаринка|калюжа|піщина|цеглина|ліфт|сходинка|світлофор|трамвай|трактор|скейтборд|ракетка|телескоп|мікроскоп|радар|магніт|кабель|роутер|піксель|флешка|гарнітура|навушники|дрон|робот|клавіатура|принтер|скриншот|мем|емодзі|плейлист|пароль|супутник|лазер|мікрофон|проєктор|таймер|екран|брелок|рюкзак|кнопка|замок|скриня|конструктор|пазл|кубик|бульбашка|карусель|клоун|конфеті|парашут|фокус|чоботи|шнурівка|котушка|циркуль|калькулятор|штамп|квиток|чек|маркер|фломастер|олівець|гумка|блокнот|листівка|плакат|джемпер|піжама|капелюх|окуляри|кепка|жилетка|фартух|портфель|вентилятор|холодильник|тостер|вафельниця|сітка|лійка|відро|кущ|граблі|лопата|пеньок|веселка|сніжинка|кульбаба|верес|жолудь|кактус|соняшник|орігамі|монетка|дельфін|павич|мішень|пилок|бумеранг|медуза|крила`);
+let storageOK=true;
+function readStored(key,fallback=null){
+ let value;
+ try{value=localStorage.getItem(key);}catch{storageOK=false;return fallback;}
+ if(value===null)return fallback;
+ try{return JSON.parse(value);}catch{return null;}
+}
+function writeStored(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}
+}
+function readDictionary(){
+ const validList=values=>Array.isArray(values)&&values.length>0&&values.every(v=>typeof v==='string'&&v.trim());
+ const usable=data=>validList(data?.topics?.monologue)&&validList(data?.topics?.dialogue)&&validList(data?.words);
+ if(typeof VSTAVKA_DICTIONARY!=='undefined'&&usable(VSTAVKA_DICTIONARY)){
+  writeStored(KEYS.dictionary,VSTAVKA_DICTIONARY);
+  return VSTAVKA_DICTIONARY;
+ }
+ const backup=readStored(KEYS.dictionary);
+ return usable(backup)?backup:{topics:{monologue:[],dialogue:[]},words:[]};
+}
+const {topics:TOPICS,words:WORDS}=readDictionary();
 const MODES = {
  monologue:{name:'Монолог',count:3,points:1,prompt:'Один гравець розповідає історію й непомітно вставляє три слова.',action:'Розкажіть історію'},
  dialogue:{name:'Мініатюра',count:3,points:2,prompt:'Двоє гравців розігрують сценку та разом вставляють три слова.',action:'Розіграйте сценку'}
@@ -40,35 +54,35 @@ const BIBLE_TEAM_NAMES=list(`
  Добрі самаряни|Гірчичне зерно|Мудрі діви|Десять драхм|Скарб на полі|Перлина Царства|Дім на скелі|Вірні слуги|Сіячі слова|Добра земля|
  Плід Духа|Щит віри|Меч Духа|Шолом спасіння|Пояс правди|Броня праведності|Живе каміння|Вісники миру|Якір надії|Новий Єрусалим
 `);
-const STORAGE_KEY='vstavka-pwa-v1';
 const defaults=()=>({settings:{names:[...DEFAULT_NAMES],teamCount:2,roundCounts:{dialogue:0,monologue:1},firstMode:'dialogue',durations:readDurations(),sound:true},game:null,view:'home'});
 const app=document.querySelector('#app');
 const indices=n=>Array.from({length:n},(_,i)=>i);
 const clampTeams=n=>Number.isInteger(n)?Math.max(2,Math.min(6,n)):2;
-const validMode=m=>Object.hasOwn(MODES,m);
-const validView=v=>['home','setup','rules','game'].includes(v);
+const validMode=m=>MODE_KEYS.includes(m);
 const validPhase=p=>['pass','peek','timer','guess','score','roundResult','result'].includes(p);
-let storageOK=true,state=defaults();
+const state=defaults();
 function validGame(g){
  if(!g||g.version!==2||!Array.isArray(g.names)||g.names.length!==clampTeams(g.names.length)||!g.names.every(n=>typeof n==='string'))return false;
  const n=g.names.length;
- return Array.isArray(g.rounds)&&validTotal(g.rounds.length/n)&&g.rounds.every((r,i)=>r.team===i%n&&validMode(r.mode)&&typeof r.topic==='string'&&Array.isArray(r.words)&&r.words.length===MODES[r.mode].count&&r.words.every(w=>typeof w==='string'))&&Number.isInteger(g.index)&&g.index>=0&&g.index<g.rounds.length&&Array.isArray(g.scores)&&g.scores.length===n&&g.scores.every(Number.isFinite)&&Array.isArray(g.checkedByTeam)&&g.checkedByTeam.length===n&&g.checkedByTeam.every(a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<3))&&validPhase(g.phase)&&(g.phase!=='roundResult'||((g.index+1)%n===0&&g.index+1<g.rounds.length))&&(g.phase!=='timer'||(g.timer&&Number.isFinite(g.timer.duration)&&g.timer.duration>0&&Number.isFinite(g.timer.deadline)&&Number.isFinite(g.timer.remaining)));
+ return Array.isArray(g.rounds)&&validTotal(g.rounds.length/n)&&g.rounds.every((r,i)=>r&&r.team===i%n&&validMode(r.mode)&&typeof r.topic==='string'&&Array.isArray(r.words)&&r.words.length===MODES[r.mode].count&&r.words.every(w=>typeof w==='string'))&&Number.isInteger(g.index)&&g.index>=0&&g.index<g.rounds.length&&Array.isArray(g.scores)&&g.scores.length===n&&g.scores.every(Number.isFinite)&&Array.isArray(g.checkedByTeam)&&g.checkedByTeam.length===n&&g.checkedByTeam.every(a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<3))&&validPhase(g.phase)&&(g.phase!=='roundResult'||((g.index+1)%n===0&&g.index+1<g.rounds.length))&&(g.phase!=='timer'||(g.timer&&Number.isFinite(g.timer.duration)&&g.timer.duration>0&&Number.isFinite(g.timer.deadline)&&Number.isFinite(g.timer.remaining)));
 }
 function migrateGame(g,names){
- if(!g||g.version!==1||!Array.isArray(g.rounds)||g.rounds.length!==2||!g.rounds.every(r=>validMode(r.mode)))return null;
+ if(!g||g.version!==1||!Array.isArray(g.rounds)||g.rounds.length!==2||!g.rounds.every(r=>r&&validMode(r.mode)))return null;
  const migrated={version:2,names:names.slice(0,2),rounds:g.rounds,index:g.index,scores:g.scores,phase:g.phase,timer:g.timer,checkedByTeam:[[],[]]};
  if(g.phase==='score'&&Array.isArray(g.checked)&&g.rounds[g.index])migrated.checkedByTeam[1-g.rounds[g.index].team]=g.checked;
  return validGame(migrated)?migrated:null;
 }
-try{
- const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
- if(raw?.settings){
-  if(Array.isArray(raw.settings.names)){
-   state.settings.names=DEFAULT_NAMES.map((n,i)=>typeof raw.settings.names[i]==='string'?raw.settings.names[i]:n);
+function restore(){
+ const legacy=readStored(KEYS.legacy);
+ const settings=readStored(KEYS.settings,legacy?.settings);
+ const savedGame=readStored(KEYS.game,legacy?.game);
+ if(settings&&typeof settings==='object'){
+  if(Array.isArray(settings.names)){
+   state.settings.names=DEFAULT_NAMES.map((n,i)=>typeof settings.names[i]==='string'?settings.names[i]:n);
   }
-  state.settings.teamCount=clampTeams(raw.settings.teamCount??raw.settings.names?.length);
-  const {roundCounts,firstMode,format,roundCount}=raw.settings;
-  state.settings.durations=readDurations(raw.settings);
+  state.settings.teamCount=clampTeams(settings.teamCount??settings.names?.length);
+  const {roundCounts,firstMode,format,roundCount}=settings;
+  state.settings.durations=readDurations(settings);
   if(validMode(firstMode))state.settings.firstMode=firstMode;
   if(MODE_KEYS.every(key=>validRoundCount(roundCounts?.[key]))&&roundCounts.dialogue+roundCounts.monologue>0){
    state.settings.roundCounts={dialogue:roundCounts.dialogue,monologue:roundCounts.monologue};
@@ -77,23 +91,34 @@ try{
    state.settings.roundCounts={dialogue:0,monologue:0};
    state.settings.roundCounts[format]=validRoundCount(roundCount)&&roundCount>0?roundCount:1;
   }
-  if(typeof raw.settings.sound==='boolean')state.settings.sound=raw.settings.sound;
+  if(typeof settings.sound==='boolean')state.settings.sound=settings.sound;
  }
- state.game=validGame(raw?.game)?raw.game:migrateGame(raw?.game,state.settings.names);
+ state.game=validGame(savedGame)?savedGame:migrateGame(savedGame,state.settings.names);
  if(state.game){
   state.game.roundCount=state.game.rounds.length/state.game.names.length;
   state.game.durations=readDurations(state.game);
   delete state.game.duration;
  }
- if(validView(raw?.view))state.view=raw.view;
- else if(state.game)state.view='game';
- if(state.view==='game'&&!state.game)state.view='home';
-}catch{storageOK=false;}
+ // Після запуску завжди показуємо меню. Партію можна продовжити з тієї ж черги.
+ suspendTimer();
+ if(legacy?.settings&&(!legacy.game||state.game)&&save()){
+  try{localStorage.removeItem(KEYS.legacy);}catch{}
+ }
+}
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const game=()=>state.game,current=()=>game().rounds[game().index],name=i=>esc(game().names[i]);
 const mode=()=>MODES[current().mode],teams=()=>indices(game().names.length),opponents=()=>teams().filter(i=>i!==current().team);
 const blankChecks=n=>indices(n).map(()=>[]);
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageOK=true;}catch{storageOK=false;}}
+function save(){
+ const persist=()=>writeStored(KEYS.game,state.game)&&writeStored(KEYS.settings,state.settings);
+ storageOK=persist();
+ if(!storageOK){
+  // У разі нестачі місця партія важливіша за резервну копію словника.
+  try{localStorage.removeItem(KEYS.dictionary);}catch{}
+  storageOK=persist();
+ }
+ return storageOK;
+}
 function shuffle(array){const a=[...array];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function roundModes({roundCounts,firstMode}){
  const order=firstMode===MODE_KEYS[0]?MODE_KEYS:[...MODE_KEYS].reverse();
@@ -104,6 +129,38 @@ function plan(settings){
 }
 function normalizedName(n){return n.trim().toLocaleLowerCase('uk').normalize('NFC');}
 function setupError(message){if(state.view!=='setup'){state.view='setup';render();}const el=document.getElementById('setup-error');if(el)el.textContent=message;}
+function confirmAction(title,message,label,onConfirm){
+ if(app.querySelector('.confirm-dialog'))return;
+ const dialog=document.createElement('dialog');
+ dialog.className='confirm-dialog';
+ dialog.setAttribute('aria-labelledby','confirm-title');
+ dialog.setAttribute('aria-describedby','confirm-description');
+ dialog.innerHTML=`<div class="confirm-content"><h2 id="confirm-title">${esc(title)}</h2>
+  <p id="confirm-description">${esc(message)}</p>
+  <div class="confirm-buttons">${btn('Скасувати','cancel-action','secondary')}${btn(label,'confirm-action')}</div></div>`;
+ const trigger=document.activeElement;
+ const dismiss=()=>{
+  if(dialog.open)dialog.close();
+  dialog.remove();
+  trigger?.focus({preventScroll:true});
+ };
+ dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+ dialog.addEventListener('click',event=>{if(event.target===dialog)dismiss();});
+ const cancel=dialog.querySelector('#cancel-action');
+ cancel.addEventListener('click',dismiss);
+ dialog.querySelector('#confirm-action').addEventListener('click',()=>{dismiss();onConfirm();});
+ app.append(dialog);
+ if(dialog.showModal)dialog.showModal();
+ else dialog.setAttribute('open','');
+ cancel.focus({preventScroll:true});
+}
+function requestGame(){
+ if(!game()||game().phase==='result')return beginGame();
+ confirmAction('Почати нову гру?','Поточний рахунок обнулиться. Продовжити цю партію вже не вдасться.','Почати заново',beginGame);
+}
+function requestFinish(){
+ confirmAction('Завершити виступ?','Час зупиниться, і суперники зможуть вгадувати слова.','Завершити',finishTimer);
+}
 function beginGame(){
  unlockAudio();
  const names=state.settings.names.slice(0,state.settings.teamCount).map((n,i)=>n.trim().slice(0,28)||DEFAULT_NAMES[i]);
@@ -111,7 +168,7 @@ function beginGame(){
  const turns=plan(state.settings);
  const roundCount=turns.length/names.length;
  if(!validTotal(roundCount)){setupError('Виберіть хоча б один раунд.');return;}
- if(game()&&game().phase!=='result'&&!window.confirm('Почати нову гру? Поточний рахунок буде замінено.'))return;
+ if(!WORDS.length){setupError('Не вдалося завантажити словник. Відкрийте гру ще раз із доступом до інтернету.');return;}
  names.forEach((n,i)=>state.settings.names[i]=n);
  const pool=shuffle([...new Set(WORDS)]);
  const topics=Object.fromEntries(MODE_KEYS.map(key=>[key,shuffle([...new Set(TOPICS[key])])]));
@@ -324,11 +381,11 @@ function render(){
  app.classList.toggle('game-view',state.view==='game');
  hideWords();
  if(state.view==='home'){
-  app.innerHTML=home();bind('continue',continueGame);bind('new-game',beginGame);bind('settings',openSetup);bind('rules',openRules);
+  app.innerHTML=home();bind('continue',continueGame);bind('new-game',requestGame);bind('settings',openSetup);bind('rules',openRules);
   bind('install',async()=>{if(installEvent){try{await installEvent.prompt();}catch{}installEvent=null;render();}});return;
  }
  if(state.view==='setup'){
-  app.innerHTML=setup();bind('home',goHome);bind('save',()=>{const names=state.settings.names.slice(0,state.settings.teamCount).map((n,i)=>n.trim().slice(0,28)||DEFAULT_NAMES[i]);if(new Set(names.map(normalizedName)).size!==names.length){setupError('Введіть різні назви всіх команд.');return;}names.forEach((n,i)=>state.settings.names[i]=n);goHome();});bind('begin',beginGame);
+  app.innerHTML=setup();bind('home',goHome);bind('save',()=>{const names=state.settings.names.slice(0,state.settings.teamCount).map((n,i)=>n.trim().slice(0,28)||DEFAULT_NAMES[i]);if(new Set(names.map(normalizedName)).size!==names.length){setupError('Введіть різні назви всіх команд.');return;}names.forEach((n,i)=>state.settings.names[i]=n);goHome();});bind('begin',requestGame);
   [2,3,4,5,6].forEach(n=>bind('count-'+n,()=>setTeamCount(n)));
   bind('randomize-names',randomizeTeamNames);
   MODE_KEYS.forEach(key=>{
@@ -343,14 +400,40 @@ function render(){
  const screens={pass,peek,timer,guess,score:scoring,roundResult,result};
  if(!game()||!screens[game().phase]){state.view='home';state.game=null;save();render();return;}
  app.innerHTML=screens[game().phase]();bind('footer-home',goHome);
- bind('pass',()=>phase('peek'));bindCard();bind('ready',startTimer);bind('end',()=>{if(window.confirm('Завершити час достроково?'))finishTimer();});bind('verify',()=>phase('score'));bind('score',submitScore);bind('next-round',startNextRound);
+ bind('pass',()=>phase('peek'));bindCard();bind('ready',startTimer);bind('end',requestFinish);bind('verify',()=>phase('score'));bind('score',submitScore);bind('next-round',startNextRound);
  document.querySelectorAll('[data-check-team]').forEach(el=>el.addEventListener('change',()=>setChecked(Number(el.dataset.checkTeam),Number(el.dataset.checkWord),el.checked)));
  bind('new-game',openSetup);
 }
-window.addEventListener('blur',hideWords);document.addEventListener('visibilitychange',()=>{hideWords();if(!document.hidden)tick();});window.addEventListener('pagehide',hideWords);
+function backgroundGame(){
+ hideWords();
+ if(state.view==='game'&&game()?.phase==='timer')goHome();
+}
+window.addEventListener('blur',hideWords);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundGame();else tick();});
+window.addEventListener('pagehide',backgroundGame);
+
+// iOS може ігнорувати maximum-scale. Звичайне прокручування одним пальцем залишаємо.
+function preventZoom(event){if(event.cancelable)event.preventDefault();}
+document.addEventListener('gesturestart',preventZoom,{passive:false});
+document.addEventListener('touchmove',event=>{if(event.touches.length>1)preventZoom(event);},{passive:false});
+document.addEventListener('wheel',event=>{if(event.ctrlKey)preventZoom(event);},{passive:false});
 window.addEventListener('pointerdown',unlockAudio,{passive:true});window.addEventListener('keydown',unlockAudio);
 document.addEventListener('click',e=>{document.querySelectorAll('.dropdown[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dropdown[open]').forEach(d=>{d.open=false;d.querySelector('summary')?.focus();});}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;const b=document.querySelector('#install');if(b)b.hidden=false;});window.addEventListener('appinstalled',()=>{installEvent=null;const b=document.querySelector('#install');if(b)b.hidden=true;});
-if('serviceWorker' in navigator && location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(err=>console.warn('Офлайн-кеш недоступний:',err)));
-if(state.view!=='game')suspendTimer();render();tick();setInterval(tick,150);
+if(location.protocol==='https:'||location.protocol==='http:'){
+ window.addEventListener('load',async()=>{
+  try{
+   const worker=navigator.serviceWorker;
+   if(!worker)return;
+   if(worker.controller)worker.addEventListener('controllerchange',()=>{
+    if(state.view==='home'&&!app.querySelector('.confirm-dialog'))location.reload();
+   },{once:true});
+   await worker.register('./sw.js',{updateViaCache:'none'});
+  }catch(error){console.warn('Офлайн-кеш недоступний:',error);}
+ });
+}
+restore();
+render();
+tick();
+setInterval(tick,150);
